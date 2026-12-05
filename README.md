@@ -51,6 +51,7 @@ HTML · CSS · JavaScript · Jenkins · Progressive Web App
 The service worker requires a local web server (or an HTTPS deployment); opening `index.html` directly as a `file://` URL will not enable install or offline features.
 
 ```bash
+cd myapp
 python3 -m http.server 8000
 ```
 
@@ -64,14 +65,14 @@ Goodlive is open to discussing DevOps opportunities involving cloud infrastructu
 
 | File | Purpose |
 | --- | --- |
-| `index.html` | Portfolio app content and page structure |
-| `styles.css` | Responsive visual design |
-| `script.js` | Mobile navigation and app installation behavior |
-| `manifest.webmanifest` | Installable app metadata |
-| `sw.js` | Offline app shell and cache lifecycle |
-| `app-icon.svg` | App icon |
+| `myapp/index.html` | Portfolio app content and page structure |
+| `myapp/styles.css` | Responsive visual design |
+| `myapp/script.js` | Mobile navigation and app installation behavior |
+| `myapp/manifest.webmanifest` | Installable app metadata |
+| `myapp/sw.js` | Offline app shell and cache lifecycle |
+| `myapp/app-icon.svg` | App icon |
 | `Jenkinsfile` | Jenkins pipeline that archives the app files |
 
 ## Delivery
 
-The Jenkins pipeline uses the default source checkout and archives `index.html`, `styles.css`, `script.js`, `manifest.webmanifest`, `sw.js`, and `app-icon.svg` with fingerprinting enabled. Configure a Jenkins job for this repository and run the pipeline to retain a versioned app artifact.
+The Jenkins pipeline uses the default source checkout and archives the app files from `myapp/` with fingerprinting enabled. Configure a Jenkins job for this repository and run the pipeline to retain a versioned app artifact.
