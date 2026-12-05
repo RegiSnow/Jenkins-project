@@ -1,0 +1,19 @@
+{
+  "id": "./",
+  "name": "Goodlive Regius Snow | DevOps Portfolio",
+  "short_name": "Goodlive Snow",
+  "description": "DevOps engineering portfolio for Goodlive Regius Snow.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b0d0c",
+  "theme_color": "#0b0d0c",
+  "icons": [
+    {
+      "src": "./app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
