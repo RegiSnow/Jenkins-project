@@ -1,49 +1,61 @@
+
 pipeline {
     agent any
 
     stages {
-        stage('checkout') {
+
+        stage('Checkout') {
             steps {
                 echo "Checking out the code from the repository"
+                checkout scm
             }
         }
-        stage('Package site') {
+
+        stage('Package Site') {
             steps {
-                archiveArtifacts artifacts: 'myapp/index.html, myapp/styles.css, myapp/script.js, myapp/manifest.webmanifest, myapp/sw.js, myapp/app-icon.svg', fingerprint: true
+                archiveArtifacts artifacts: 'myapp/index.html, myapp/styles.css, myapp/script.js, myapp/manifest.webmanifest, myapp/sw.js, myapp/app-icon.svg',
+                                 fingerprint: true
             }
         }
-        stage('Build site') {
+
+        stage('Build Site') {
             steps {
-                echo "Building the site"
+                echo "Building the Docker image"
                 sh 'docker build -t myapp:latest .'
-                sh 'docker run -d -p 8080:80 myapp:latest'
             }
         }
-        stage('Test site') {
+
+        stage('Deploy Site') {
             steps {
-                echo "Testing the site"
-                sh 'curl -f http://localhost:8080 || exit 1'
+                echo "Deploying the website"
+
+                sh 'docker rm -f myapp || true'
+
+                sh 'docker run -d --name myapp -p 8080:80 myapp:latest'
             }
         }
-        stage('Deploy site') {
+
+        stage('Test Site') {
             steps {
-                echo "Deploying the site"
-                sh 'docker stop $(docker ps -q --filter ancestor=myapp:latest)'
-                sh 'docker rm $(docker ps -a -q --filter ancestor=myapp:latest)'
-                sh 'docker run -d -p 8080:80 myapp:latest'
+                echo "Testing the deployed website"
+
+                sh 'for i in $(seq 1 15); do curl -fsS http://localhost:8080 && exit 0 || sleep 2; done; exit 1'
             }
         }
     }
+
     post {
         always {
-            echo "Cleaning up"
-            sh 'docker stop $(docker ps -q --filter ancestor=myapp:latest) || true'
-            sh 'docker rm $(docker ps -a -q --filter ancestor=myapp:latest) || true'
+            echo "Pipeline execution completed"
         }
+
         success {
             echo "Pipeline completed successfully"
         }
+
         failure {
-            echo "Pipeline failed"  
+            echo "Pipeline failed"
+            sh 'docker rm -f myapp || true'
+        }
     }
 }
