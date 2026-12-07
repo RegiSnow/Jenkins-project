@@ -35,6 +35,7 @@ pipeline {
                 echo "Deploying website"
 
                 sh '''
+                    docker network inspect jenkins-net >/dev/null 2>&1 || docker network create jenkins-net
                     docker rm -f myapp || true
 
                     docker run -d \
