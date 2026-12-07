@@ -39,7 +39,7 @@ pipeline {
             steps {
                 echo "Testing the deployed website"
 
-                sh 'for i in $(seq 1 15); do curl -fsS http://localhost:8080 && exit 0 || sleep 2; done; exit 1'
+                sh 'for i in $(seq 1 15); do curl -fsS http://localhost:8000 && exit 0 || sleep 2; done; exit 1'
             }
         }
     }
