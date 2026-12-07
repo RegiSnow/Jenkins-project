@@ -22,11 +22,11 @@ pipeline {
             }
         }
 
-        stage('Build Site') {
+        stage('Build Image') {
             steps {
                 echo "Building the Docker image"
 
-                sh 'docker build -t myapp:latest .'
+                sh 'docker build --pull -t myapp:latest .'
             }
         }
 
@@ -35,12 +35,10 @@ pipeline {
                 echo "Deploying website"
 
                 sh '''
-                    docker network inspect jenkins-net >/dev/null 2>&1 || docker network create jenkins-net
                     docker rm -f myapp || true
 
                     docker run -d \
                         --name myapp \
-                        --network jenkins-net \
                         -p 8000:80 \
                         myapp:latest
 
@@ -56,7 +54,7 @@ pipeline {
                 sh '''
                     for i in $(seq 1 15); do
 
-                        if curl -fsS http://myapp:80/ -o /dev/null; then
+                        if docker exec myapp wget -q --spider http://127.0.0.1/; then
                             echo "Website is responding successfully"
                             exit 0
                         fi
