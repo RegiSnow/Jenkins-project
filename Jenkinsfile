@@ -13,33 +13,64 @@ pipeline {
 
         stage('Package Site') {
             steps {
-                archiveArtifacts artifacts: 'myapp/index.html, myapp/styles.css, myapp/script.js, myapp/manifest.webmanifest, myapp/sw.js, myapp/app-icon.svg',
-                                 fingerprint: true
+                echo "Packaging website artifacts"
+
+                archiveArtifacts(
+                    artifacts: 'myapp/index.html, myapp/styles.css, myapp/script.js, myapp/manifest.webmanifest, myapp/sw.js, myapp/app-icon.svg',
+                    fingerprint: true
+                )
             }
         }
 
         stage('Build Site') {
             steps {
                 echo "Building the Docker image"
+
                 sh 'docker build -t myapp:latest .'
             }
         }
 
         stage('Deploy Site') {
             steps {
-                echo "Deploying the website"
+                echo "Deploying website"
 
-                sh 'docker rm -f myapp || true'
+                sh '''
+                    docker rm -f myapp || true
 
-                sh 'docker run -d --name myapp -p 8000:80 myapp:latest'
+                    docker run -d \
+                        --name myapp \
+                        --network jenkins-net \
+                        -p 8000:80 \
+                        myapp:latest
+
+                    docker ps -a --filter name=myapp
+                '''
             }
         }
 
         stage('Test Site') {
             steps {
-                echo "Testing the deployed website"
+                echo "Testing deployed website"
 
-                sh 'for i in $(seq 1 15); do curl -fsS http://localhost:8000 && exit 0 || sleep 2; done; exit 1'
+                sh '''
+                    for i in $(seq 1 15); do
+
+                        if curl -fsS http://myapp:80/ -o /dev/null; then
+                            echo "Website is responding successfully"
+                            exit 0
+                        fi
+
+                        echo "Waiting for Nginx..."
+                        sleep 2
+
+                    done
+
+                    echo "Website test failed"
+
+                    docker logs myapp
+
+                    exit 1
+                '''
             }
         }
     }
@@ -54,8 +85,7 @@ pipeline {
         }
 
         failure {
-            echo "Pipeline failed"
-            sh 'docker rm -f myapp || true'
+            echo "Pipeline failed - preserving container for troubleshooting"
         }
     }
 }
