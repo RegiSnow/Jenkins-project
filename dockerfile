@@ -8,6 +8,6 @@ RUN rm -rf /etc/nginx/conf.d/default.conf
 
 COPY myapp/ /app/
 
-EXPOSE 80
+EXPOSE 8000
 
 CMD ["nginx", "-g", "daemon off;"]

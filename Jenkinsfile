@@ -31,7 +31,7 @@ pipeline {
 
                 sh 'docker rm -f myapp || true'
 
-                sh 'docker run -d --name myapp -p 8080:80 myapp:latest'
+                sh 'docker run -d --name myapp -p 8000:80 myapp:latest'
             }
         }
 
